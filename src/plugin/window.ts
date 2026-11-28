@@ -171,5 +171,15 @@ export function mainWindow(scope: ScopeImpl): MainWindow {
       await host().setPictureInPicture(on);
       await service().read();
     },
+    async setMaximized(maximized) {
+      if (typeof maximized !== "boolean")
+        throw failure("invalid", "maximized must be a boolean");
+      await host().setMaximized(maximized);
+    },
+    async setMinimized(minimized) {
+      if (typeof minimized !== "boolean")
+        throw failure("invalid", "minimized must be a boolean");
+      await host().setMinimized(minimized);
+    },
   };
 }

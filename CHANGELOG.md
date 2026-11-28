@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.11.6
+
+Additions only; **nobody must change anything**: a plugin that does not use them behaves as before.
+
+**Small player and window members** (needs the player release that answers them, 0.11.13 or later; the version is the coordinator's to confirm). On an older player the new requests fail with the player's unknown-method error, and the new options are ignored, so a plugin that relies on them declares that player release in `minPlayerVersion`.
+
+- **`OsdShowOptions.durationMs`**: how long an `osd.show` message stays, an integer of 500–30,000 ms (`OSD_LIMITS.minDurationMs`, `maxDurationMs`; mpv's `show-text` duration). Omitted: 2 seconds, about 4 with actions, as before. A message with actions is still held under the pointer (at most 30 seconds).
+- **`Player.seekSubtitle("next" | "previous" | "current")`** (`player.seekSubtitle`): mpv's `sub-seek` on the selected primary subtitle; `unavailable` without one.
+- **`Player.open(source, { start })`**: open at a time without showing the first frame (mpv's per-file `start`, the same load option the player uses to resume after a renderer restart). Also for resolved addresses; a file resolver's generated stream starts at its beginning. `invalid` for a negative or non-finite time; sent only when above 0.
+- **`MainWindow.setMaximized(boolean)`**, **`MainWindow.setMinimized(boolean)`** (`window.setMaximized`, `window.setMinimized`): maximize or restore (`unavailable` in fullscreen), minimize or bring back. No `minimized` field in `WindowState` (not reported by the player yet).
+- **TestHost**: answers the new requests with the player's checks and codes; `mainWindow.minimized` records `setMinimized` (`maximized` follows `setMaximized`); `osd.show` checks `durationMs`; an open checks `start`.
+- **Docs**: Limits (`OSD_LIMITS`) and Messages tables. The API surface snapshot gains the members above.
+
 ## 1.11.5
 
 **Apple motion smoothing** (request R1; needs the first player release with the Apple engine, 0.11.12 or later). An addition only: **nobody must change anything**; a plugin that does not use `"apple"` behaves as before. Used by Apple Motion Smoothing (`zysilm.applemotion`); also for any plugin that offers motion smoothing on macOS (a picture panel's smoothing switch, a per-file profile plugin that turns smoothing on for low-rate video).
