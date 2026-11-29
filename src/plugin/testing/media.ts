@@ -103,6 +103,16 @@ export function sourceIntent(
     eventSequence: host.source.eventSequence + 1,
   };
   if (intent.kind === "open" || intent.kind === "openProvider") {
+    // Player 0.11.13: mpv's per-file `start`, seconds.
+    if (
+      intent.start !== undefined &&
+      !(
+        typeof intent.start === "number" &&
+        Number.isFinite(intent.start) &&
+        intent.start >= 0
+      )
+    )
+      throw new HostError("invalid", "start must be a finite number >= 0");
     next.stamp.generation++;
     next.cycle++;
     next.kind = intent.kind === "open" ? "media" : "producer";
