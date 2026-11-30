@@ -414,14 +414,6 @@ Every command the player (`host`) and its built-in plugins register when the pla
 | Framing (not in the menu) | `Alt+Backspace`, `Numpad5` | `vestra.video/video.frame.reset` |
 | Flip Vertically (not in the menu) | `Ctrl+P` | `vestra.video/video.flip.vertical` |
 | Flip Horizontally (not in the menu) | `Ctrl+Z` | `vestra.video/video.flip.horizontal` |
-| Gaussian Blur (not in the menu) | `Ctrl+B` | `vestra.video/video.gaussian` |
-| Sharpen (not in the menu) | `Ctrl+R` | `vestra.video/video.sharpen` |
-| Edge Sharpen (not in the menu) |  | `vestra.video/video.edge` |
-| Deblock (not in the menu) | `Ctrl+H` | `vestra.video/video.deblock` |
-| Deband (not in the menu) |  | `vestra.video/video.deband` |
-| 3D Denoise (not in the menu) | `Ctrl+N` | `vestra.video/video.denoise.d3` |
-| Gradual Denoise (not in the menu) |  | `vestra.video/video.denoise.gradual` |
-| Temporal Denoise (not in the menu) | `Ctrl+M` | `vestra.video/video.denoise.temporal` |
 | Frame Doubling (not in the menu) |  | `vestra.video/video.frame-blend` |
 | Motion Interpolation (not in the menu) |  | `vestra.video/video.interpolation` |
 | Cycle (not in the menu) | `Alt+K` | `vestra.video/video.rotate.cycle` |

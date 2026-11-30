@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.7
+
+Nobody must change anything. **Product data**: `BUILTIN_COMMANDS` no longer lists the Picture effects the player's video plugin removed (Video 1.1.17, player PRs #507 and #508): `vestra.video/video.gaussian` (Gaussian Blur, `Ctrl+B`), `video.sharpen` (Sharpen, `Ctrl+R`), `video.edge` (Edge Sharpen), `video.deblock` (Deblock, `Ctrl+H`), `video.deband` (Deband), `video.denoise.d3` (3D Denoise, `Ctrl+N`), `video.denoise.gradual` (Gradual Denoise) and `video.denoise.temporal` (Temporal Denoise, `Ctrl+M`); the built-in command table in [Commands](docs/reference/commands.md) drops them too. `TestHost` behaves as before (it takes only the player's own `host` rows into conflicts). No API change; the `VideoNode` kinds (`gblur`, `sharpen`, `deblock`, `deband`, `denoise`) stay.
+
+- **TestHost comment only**: the facts note (`src/plugin/testing/facts.ts`) says that the player now sends the first confirmed layout of a run after `layout.state` answered `pending` at start-up (player PR #505). `TestHost` has no `pending` layout, so its first look still sends nothing; its behaviour is unchanged.
+
 ## 1.11.6
 
 Additions only; **nobody must change anything**: a plugin that does not use them behaves as before.
