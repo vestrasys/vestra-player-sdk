@@ -16,3 +16,11 @@
 id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2027-02-28
 reason = "minimatch 10.2.6 via typedoc 0.28.20 (dev only, globs from our own typedoc.json). Remove when typedoc accepts minimatch >= 11.0.1."
+
+# The same minimatch 10.2.6 of typedoc: minimatch.escape() leaves some magic
+# characters unescaped. Fixed only in minimatch 11.0.8. The same reasons
+# hold: globs of our own typedoc.json, documentation build only.
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-02-28
+reason = "minimatch 10.2.6 via typedoc 0.28.20 (dev only, globs from our own typedoc.json). Remove when typedoc accepts minimatch >= 11.0.8."
