@@ -150,7 +150,8 @@ export const MENU_IDS = [
  * Slint with `Icon { name: "store"; }`). The player's tests check that this
  * list is its icon set. `"sliders"` (three sliders, the player's Adjustments
  * and Effects button); `"search-ai"` (a magnifier with the AI icon's
- * sparkle, the palette's button while a plugin holds its lead row).
+ * sparkle, the palette's button while a plugin holds its lead row);
+ * `"update"` (an upward arrow in a circle: a new version to install).
  *
  * @example Check in a test that the button's icon exists
  * The test fails before release if the plugin's bar button names an icon
@@ -209,6 +210,7 @@ export const BAR_BUTTON_ICONS = [
   "ai",
   "sliders",
   "search-ai",
+  "update",
 ] as const;
 
 /**
@@ -795,6 +797,8 @@ export type CommandState = {
   busy: boolean;
   /** Source text, or a text value. */
   reason: string | TextJson | ListJson | null;
+  /** Something new about the command's bottom-bar button; sent only while there is. */
+  notice?: "content" | "button" | null;
 };
 /**
  * A command's conditions: `enabled` and `checked` evaluated by the player

@@ -440,10 +440,11 @@ Every command the player (`host`) and its built-in plugins register when the pla
 
 ## Bottom-bar buttons
 
-`button: { icon, order }` on {@link "@vestra-player/sdk"!Commands.add | commands.add} gives a command a button in the bottom bar's strip, which the player draws; the fields and how it looks are at {@link "@vestra-player/sdk"!CommandButton | CommandButton}.
+`button: { icon, order, notice? }` on {@link "@vestra-player/sdk"!Commands.add | commands.add} gives a command a button in the bottom bar's strip, which the player draws; the fields and how it looks are at {@link "@vestra-player/sdk"!CommandButton | CommandButton}.
 
 - `icon`: a name of the player's icon set ([Theme: Icons](theme.md#icons)) or an image from {@link "@vestra-player/sdk"!Ui.image | plugin.ui.image}; `order`: 0–999, left to right; a menu `path` is required.
 - Lower `order` stays in the strip longest; buttons that do not fit, and those past eight, are in the strip's » menu. One button per plugin ([Limits](limits.md#bottom-bar-buttons)).
+- `notice`: something new to look at. `"content"` puts a dot on the icon (what the button opens has news), `"button"` draws the whole icon in the same blue (the button is the news); a function or {@link "@vestra-player/sdk"!Command.set | Command.set} turns it on and off ({@link "@vestra-player/sdk"!CommandButton.notice | CommandButton.notice}).
 - A click runs the command as its menu item does; disposing the command or stopping the plugin removes the button.
 
 ## Binding syntax

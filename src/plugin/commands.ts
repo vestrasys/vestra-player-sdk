@@ -24,6 +24,7 @@ import type { Runtime } from "./runtime.ts";
 import type { ScopeImpl } from "./scope.ts";
 import type {
   Bindable,
+  ButtonNotice,
   Command,
   CommandButton,
   CommandOptions,
@@ -42,6 +43,7 @@ type Spec = {
   checked: Bindable<boolean | null> | Condition;
   busy: Bindable<boolean>;
   reason: Bindable<CommandState["reason"]>;
+  notice: Bindable<ButtonNotice | null>;
 };
 const value = <T>(item: Bindable<T>): T =>
   typeof item === "function" ? (item as () => T)() : item;
@@ -52,7 +54,10 @@ const value = <T>(item: Bindable<T>): T =>
 const tracks = (spec: Spec) =>
   Object.values(spec).some((field) => typeof field === "function");
 /** What a command sends: its state, and its conditions (`plugin.when`). */
-type Sent = { state: CommandState; when?: CommandWhen };
+type Sent = {
+  state: CommandState & { notice?: ButtonNotice };
+  when?: CommandWhen;
+};
 /** A field's value, or `fallback` (and its condition noted) for a condition. */
 function field<T>(
   item: Bindable<T> | Condition,
@@ -164,6 +169,26 @@ function button(
   return { icon: iconJson(icon, fail, "button"), order };
 }
 
+/** `CommandButton.notice`, checked; `null` for nothing new. */
+function noticeJson(
+  id: string,
+  notice: unknown,
+  hasButton: boolean,
+): ButtonNotice | null {
+  if (notice === null || notice === undefined) return null;
+  if (notice !== "content" && notice !== "button")
+    throw failure(
+      "invalid",
+      `command ${id}: unknown button notice ${JSON.stringify(notice)}: "content" or "button", or null for none`,
+    );
+  if (!hasButton)
+    throw failure(
+      "invalid",
+      `command ${id}: notice needs a button: it marks the command's bottom-bar button`,
+    );
+  return notice;
+}
+
 /** An icon name of the player's set or an image, checked, in wire form. */
 function iconJson(
   icon: unknown,
@@ -202,6 +227,8 @@ class CommandHandle implements Command {
   #refused = false;
   readonly #pump: Latest<Sent>;
   readonly #label: string;
+  /** Declared with a `button`: what a `notice` is about. */
+  readonly #button: boolean;
   /** Where the plugin added it, for the player's log. */
   readonly #where: () => string | undefined;
   /**
@@ -226,8 +253,10 @@ class CommandHandle implements Command {
       checked: options.checked ?? null,
       busy: options.busy ?? false,
       reason: options.reason ?? null,
+      notice: options.button?.notice ?? null,
     };
     const declaration = declare(options);
+    this.#button = declaration.button !== undefined;
     // The host requires a strictly increasing revision per update; the
     // registration itself is revision 1, so every later state follows it.
     const previous = runtime.removals.get(this.id);
@@ -308,11 +337,19 @@ class CommandHandle implements Command {
         : "reason is a string, a text or null";
       if (problem) throw failure("invalid", `command ${this.id}: ${problem}`);
     }
+    const busy = as("busy", () => value(spec.busy));
+    const notice = noticeJson(
+      this.id,
+      as("notice", () => value(spec.notice)),
+      this.#button,
+    );
+    // Only while there is one: players before 0.11.19 refuse the field.
     const state = {
       enabled,
       checked,
-      busy: as("busy", () => value(spec.busy)),
+      busy,
       reason,
+      ...(notice === null ? {} : { notice }),
     };
     return Object.keys(when).length ? { state, when } : { state };
   }

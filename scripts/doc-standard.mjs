@@ -154,6 +154,7 @@ export const STRICT_CATEGORIES = {
       "Bindable",
       "MenuId",
       "BarButtonIcon",
+      "ButtonNotice",
       "CommandButton",
       "CommandOptions",
       "HostAction",

@@ -112,6 +112,136 @@ test("bar buttons are checked as the player checks them", async () => {
   await stop();
 });
 
+test("a button's notice: a function or set() turns it on and off, one state update each, the declaration untouched", async () => {
+  let updates = 0;
+  const { host, plugin, stop } = await startPlugin(
+    (plugin: Plugin) => {
+      plugin.commands.add({
+        id: "open",
+        path: ["Downloads…"],
+        button: {
+          icon: "update",
+          order: 5,
+          notice: () => (updates > 0 ? "content" : null),
+        },
+        run() {},
+      });
+    },
+    { capabilities: ["commands"] },
+  );
+  const notice = () => host.barButtons[0]?.notice;
+  assert.equal(notice(), null);
+  // Nothing new sends nothing: the state is what older players take.
+  assert.equal("notice" in host.command("open").state, false);
+  assert.deepEqual(host.command("open").declaration.button, {
+    icon: "update",
+    order: 5,
+  });
+  updates = 2;
+  plugin.update();
+  await host.settle();
+  assert.equal(notice(), "content");
+  updates = 3; // still "content": no request
+  plugin.update();
+  await host.settle();
+  assert.equal(host.sent("commands.update").length, 1);
+  updates = 0;
+  plugin.update();
+  await host.settle();
+  assert.equal(notice(), null);
+  assert.equal(host.sent("commands.update").length, 2);
+  assert.equal(host.sent("commands.register").length, 1);
+  await stop();
+});
+
+test("Command.set replaces a button's notice; disabled and checked keep it", async () => {
+  const { host, plugin, stop } = await startPlugin(() => {}, {
+    capabilities: ["commands"],
+  });
+  const command = plugin.commands.add({
+    id: "open",
+    path: ["Open"],
+    button: { icon: "open", order: 1, notice: "button" },
+    run() {},
+  });
+  await host.settle();
+  assert.equal(host.barButtons[0]?.notice, "button");
+  command.set({ enabled: false, checked: true });
+  await host.settle();
+  assert.deepEqual(
+    [host.barButtons[0]?.notice, host.barButtons[0]?.checked],
+    ["button", true],
+  );
+  command.set({ notice: "content" });
+  await host.settle();
+  assert.equal(host.barButtons[0]?.notice, "content");
+  command.set({ notice: null });
+  await host.settle();
+  assert.equal(host.barButtons[0]?.notice, null);
+  await stop();
+});
+
+test("a notice is refused with another value and without a button, by the SDK and by the player", async () => {
+  const { host, plugin, stop } = await startPlugin(() => {}, {
+    capabilities: ["commands"],
+  });
+  for (const notice of ["dot", "", true, 1])
+    invalid(() =>
+      plugin.commands.add({
+        id: `bad-${notice}`,
+        path: [`Bad ${notice}`],
+        button: { icon: "open", order: 1, notice: notice as never },
+        run() {},
+      }),
+    );
+  // set() reports, as for a bad reason: the last good state stays.
+  const errors: unknown[] = [];
+  plugin.onError((error) => void errors.push(error));
+  const plain = plugin.commands.add({ id: "plain", path: ["Plain"], run() {} });
+  plain.set({ notice: "content" });
+  await host.settle();
+  assert.deepEqual(
+    errors.map((error) => (error as { code?: string }).code),
+    ["invalid"],
+  );
+  assert.equal("notice" in host.command("plain").state, false);
+  // The player's own checks, as a wire command meets them.
+  const declaration = (button: object) => ({
+    title: "Wire",
+    path: ["Wire"],
+    order: 0,
+    group: "domain",
+    radio: false,
+    bindings: [],
+    focus: null,
+    repeat: false,
+    ...button,
+  });
+  const wire = plugin.wire.commands.register({
+    id: "wire",
+    declaration: declaration({ button: { icon: "open", order: 1 } }),
+    state: { notice: "content" },
+  });
+  await wire.ready;
+  assert.equal(host.barButtons[0]?.notice, "content");
+  await assert.rejects(wire.update({ notice: "dot" as never }), {
+    code: "invalid",
+  });
+  await wire.update({ notice: null });
+  assert.equal(host.barButtons[0]?.notice, null);
+  await wire.dispose();
+  const bare = plugin.wire.commands.register({
+    id: "bare",
+    declaration: declaration({}),
+  });
+  await bare.ready;
+  await assert.rejects(bare.update({ notice: "content" }), {
+    code: "command",
+    message: /notice needs a button/,
+  });
+  await stop();
+});
+
 test("a command without a button sends no button field (older players refuse it)", async () => {
   const { host, stop } = await startPlugin(
     (plugin: Plugin) => {

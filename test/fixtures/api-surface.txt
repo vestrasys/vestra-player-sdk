@@ -59,10 +59,11 @@
 @vestra-player/sdk InterfaceDeclaration Clipboard :: writeText(text: string): Promise<void>;
 @vestra-player/sdk InterfaceDeclaration Command :: readonly id: string;
 @vestra-player/sdk InterfaceDeclaration Command :: readonly ready: Promise<void>;
-@vestra-player/sdk InterfaceDeclaration Command :: set(state: Partial<{ [K in "busy" | "reason"]: Bindable<CommandState[K]>; } & { enabled: Bindable<boolean> | Condition; checked: Bindable<boolean | null> | Condition; }>): void;
+@vestra-player/sdk InterfaceDeclaration Command :: set(state: Partial<{ [K in "busy" | "reason"]: Bindable<CommandState[K]>; } & { enabled: Bindable<boolean> | Condition; checked: Bindable<boolean | null> | Condition; notice: Bindable<ButtonNotice | null>; }>): void;
 @vestra-player/sdk InterfaceDeclaration Command extends Disposable
 @vestra-player/sdk InterfaceDeclaration CommandButton
 @vestra-player/sdk InterfaceDeclaration CommandButton :: icon: BarButtonIcon | ImageRef;
+@vestra-player/sdk InterfaceDeclaration CommandButton :: notice?: Bindable<ButtonNotice | null>;
 @vestra-player/sdk InterfaceDeclaration CommandButton :: order: number;
 @vestra-player/sdk InterfaceDeclaration CommandInfo
 @vestra-player/sdk InterfaceDeclaration CommandInfo :: builtin: boolean;
@@ -835,6 +836,7 @@
 @vestra-player/sdk InterfaceDeclaration WireCommandState :: readonly busy?: boolean;
 @vestra-player/sdk InterfaceDeclaration WireCommandState :: readonly checked?: boolean | null;
 @vestra-player/sdk InterfaceDeclaration WireCommandState :: readonly enabled?: boolean;
+@vestra-player/sdk InterfaceDeclaration WireCommandState :: readonly notice?: "content" | "button" | null;
 @vestra-player/sdk InterfaceDeclaration WireCommandState :: readonly reason?: Json;
 @vestra-player/sdk InterfaceDeclaration WireCommands
 @vestra-player/sdk InterfaceDeclaration WireCommands :: register(options: WireCommandOptions): WireCommand;
@@ -886,8 +888,9 @@
 @vestra-player/sdk InterfaceDeclaration WireView :: writeRows(property: string, ops: readonly RowOp[]): Promise<boolean>;
 @vestra-player/sdk TypeAliasDeclaration AudioFilter = export type AudioFilter = Filter<{ nodes: AudioNode[]; delayMs?: number; }>;
 @vestra-player/sdk TypeAliasDeclaration AudioNode = export type AudioNode = { kind: "volume"; gainDb: number; } | { kind: "equalizer"; frequency: number; q: 1; gainDb: number; } | { kind: "treble"; frequency: 3000; slope: 0.5; gainDb: number; } | { kind: "dynaudnorm"; enabled: boolean; maxGain: number; peak: number; } | { kind: "channels"; mode: "stereo" | "left" | "right" | "mono" | "swap"; };
-@vestra-player/sdk TypeAliasDeclaration BarButtonIcon = export type BarButtonIcon = "play" | "pause" | "stop" | "back" | "forward" | "open" | "volume" | "mute" | "playlist" | "detach" | "attach" | "close" | "failed" | "move-top" | "move-up" | "move-down" | "move-bottom" | "search" | "chapter" | "bookmark" | "check-task" | "check-box" | "menu-check" | "submenu" | "scroll-up" | "scroll-down" | "caret-down" | "sort-asc" | "sort-desc" | "tag-remove" | "preview-play" | "add" | "remove" | "sort" | "fullscreen" | "exit-fullscreen" | "store" | "ai" | "sliders" | "search-ai";
+@vestra-player/sdk TypeAliasDeclaration BarButtonIcon = export type BarButtonIcon = "play" | "pause" | "stop" | "back" | "forward" | "open" | "volume" | "mute" | "playlist" | "detach" | "attach" | "close" | "failed" | "move-top" | "move-up" | "move-down" | "move-bottom" | "search" | "chapter" | "bookmark" | "check-task" | "check-box" | "menu-check" | "submenu" | "scroll-up" | "scroll-down" | "caret-down" | "sort-asc" | "sort-desc" | "tag-remove" | "preview-play" | "add" | "remove" | "sort" | "fullscreen" | "exit-fullscreen" | "store" | "ai" | "sliders" | "search-ai" | "update";
 @vestra-player/sdk TypeAliasDeclaration Bindable = export type Bindable<T> = T | (() => T);
+@vestra-player/sdk TypeAliasDeclaration ButtonNotice = export type ButtonNotice = "content" | "button";
 @vestra-player/sdk TypeAliasDeclaration CommandKeys = export type CommandKeys = { keys: Record<string, string[]>; revision: number; };
 @vestra-player/sdk TypeAliasDeclaration CommandRunResult = export type CommandRunResult = { ran: true; } | { ran: false; declined: true; };
 @vestra-player/sdk TypeAliasDeclaration ConvolutionPlane = export type ConvolutionPlane = { mode: "square" | "row" | "column"; matrix: number[]; rdiv: number; bias: number; };
@@ -1111,6 +1114,7 @@
 @vestra-player/sdk/testing InterfaceDeclaration FakeBarButton :: readonly enabled: boolean;
 @vestra-player/sdk/testing InterfaceDeclaration FakeBarButton :: readonly icon: string;
 @vestra-player/sdk/testing InterfaceDeclaration FakeBarButton :: readonly image: boolean;
+@vestra-player/sdk/testing InterfaceDeclaration FakeBarButton :: readonly notice: "content" | "button" | null;
 @vestra-player/sdk/testing InterfaceDeclaration FakeBarButton :: readonly order: number;
 @vestra-player/sdk/testing InterfaceDeclaration FakeBarButton :: readonly tooltip: string;
 @vestra-player/sdk/testing InterfaceDeclaration FakeCommand
@@ -1118,7 +1122,7 @@
 @vestra-player/sdk/testing InterfaceDeclaration FakeCommand :: readonly display: { title: string; path: string[]; reason?: string | null; category?: string | null; };
 @vestra-player/sdk/testing InterfaceDeclaration FakeCommand :: revision: number;
 @vestra-player/sdk/testing InterfaceDeclaration FakeCommand :: run(): Promise<void>;
-@vestra-player/sdk/testing InterfaceDeclaration FakeCommand :: state: { enabled: boolean; checked: boolean | null; busy: boolean; reason: TextValue | null; };
+@vestra-player/sdk/testing InterfaceDeclaration FakeCommand :: state: { enabled: boolean; checked: boolean | null; busy: boolean; reason: TextValue | null; notice?: "content" | "button" | null; };
 @vestra-player/sdk/testing InterfaceDeclaration FakeCommand :: when?: { enabled?: Json; checked?: Json; };
 @vestra-player/sdk/testing InterfaceDeclaration FakeProducer
 @vestra-player/sdk/testing InterfaceDeclaration FakeProducer :: droppedWhileSelected: boolean;
@@ -1148,7 +1152,7 @@
 @vestra-player/sdk/testing InterfaceDeclaration MarkdownWire :: images: Record<string, string>;
 @vestra-player/sdk/testing InterfaceDeclaration MarkdownWire :: text: string;
 @vestra-player/sdk/testing TypeAliasDeclaration FakePanel = export type FakePanel = Omit<FakeWindow, "callbacks" | "userClose"> & { slot: string; component: string; locks: Json; };
-@vestra-player/sdk/testing VariableDeclaration BAR_BUTTON_ICONS = BAR_BUTTON_ICONS: readonly [ "play", "pause", "stop", "back", "forward", "open", "volume", "mute", "playlist", "detach", "attach", "close", "failed", "move-top", "move-up", "move-down", "move-bottom", "search", "chapter", "bookmark", "check-task", "check-box", "menu-check", "submenu", "scroll-up", "scroll-down", "caret-down", "sort-asc", "sort-desc", "tag-remove", "preview-play", "add", "remove", "sort", "fullscreen", "exit-fullscreen", "store", "ai", "sliders", "search-ai" ]
+@vestra-player/sdk/testing VariableDeclaration BAR_BUTTON_ICONS = BAR_BUTTON_ICONS: readonly [ "play", "pause", "stop", "back", "forward", "open", "volume", "mute", "playlist", "detach", "attach", "close", "failed", "move-top", "move-up", "move-down", "move-bottom", "search", "chapter", "bookmark", "check-task", "check-box", "menu-check", "submenu", "scroll-up", "scroll-down", "caret-down", "sort-asc", "sort-desc", "tag-remove", "preview-play", "add", "remove", "sort", "fullscreen", "exit-fullscreen", "store", "ai", "sliders", "search-ai", "update" ]
 @vestra-player/sdk/testing VariableDeclaration BAR_BUTTON_LIMITS = BAR_BUTTON_LIMITS: { readonly perPlugin: 1; readonly total: 8; readonly maxOrder: 999; }
 @vestra-player/sdk/testing VariableDeclaration BINDING_INPUTS = BINDING_INPUTS: Readonly<{ readonly modifiers: readonly [ "Ctrl", "Alt", "Shift", "Cmd" ]; readonly letters: readonly string[]; readonly digits: readonly string[]; readonly functionKeys: string[]; readonly named: readonly [ "Space", "Enter", "Tab", "Escape", "Backspace", "Delete", "Insert", "Home", "End", "PageUp", "PageDown", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Plus", ...string[], "NumpadPlus", "NumpadMinus", "NumpadMultiply", "NumpadDivide", "NumpadEnter", "NumpadDecimal" ]; readonly mouse: readonly [ "Mouse:LeftClick", "Mouse:LeftDoubleClick", "Mouse:LeftDoubleClick:LeftHalf", "Mouse:LeftDoubleClick:RightHalf", "Mouse:MiddleClick", "Mouse:X1", "Mouse:X2", "Mouse:WheelUp", "Mouse:WheelDown", "Mouse:WheelLeft", "Mouse:WheelRight" ]; }>
 @vestra-player/sdk/testing VariableDeclaration BUILTIN_COMMANDS = BUILTIN_COMMANDS: readonly BuiltinCommand[]

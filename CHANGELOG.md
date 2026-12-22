@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.11.8
+
+Additions only; **nobody must change anything**: a button without a `notice` looks and is sent as before. Intended users: the built-in Plugin Store (plugin updates) and Playback Info (a new player version), and any plugin whose button has news to show, such as a downloader (finished) or a recorder (a new recording).
+
+**A bottom-bar button can say that something is new** (needs player 0.11.19 or later; player issue #543).
+
+- **`CommandButton.notice`**, of the new type **`ButtonNotice`**: `"content"` (what the button opens has something new: a blue dot on the icon) or `"button"` (the button itself is the news: the whole icon in blue); `null` or omitted: nothing. A value or a function, evaluated with the command's other state; **`Command.set({ notice })`** replaces it. It travels in the command's state (`commands.register` and `commands.update`, `state.notice`), so turning it on or off is one small update, the button keeps its place, and the player keeps it while the plugin is stopped and after a restart. `invalid` for another value, or on a command without a `button`. `WireCommandState` gains `notice` too.
+- **Icon `"update"`**: an upward arrow in a circle (`BarButtonIcon`, `BAR_BUTTON_ICONS`, `@vestra/icons.slint`).
+- **On an older player** (0.11.18 and before): a plugin runs on the SDK copy inside the player, and that copy drops `notice` in `commands.add` and `Command.set`, so the button shows without a mark and nothing fails; no `minPlayerVersion` is needed for `notice` alone. The icon `"update"` is refused there: `commands.add` throws `invalid` and, uncaught, the plugin's activation fails. A plugin that uses it sets `minPlayerVersion` to 0.11.19, or compares `plugin.app.version` first. `plugin.wire.commands` sends `notice` as given and an older player refuses it (`invalid`).
+- **TestHost**: `barButtons[n].notice` and `command(id).state.notice`; the player's refusals, with its codes and messages.
+- **Slint copy**: `BarButtonItem.notice`, the marks in the deprecated `BarButtons`, the new icon.
+
 ## 1.11.7
 
 Nobody must change anything. **Product data**: `BUILTIN_COMMANDS` no longer lists the Picture effects the player's video plugin removed (Video 1.1.17, player PRs #507 and #508): `vestra.video/video.gaussian` (Gaussian Blur, `Ctrl+B`), `video.sharpen` (Sharpen, `Ctrl+R`), `video.edge` (Edge Sharpen), `video.deblock` (Deblock, `Ctrl+H`), `video.deband` (Deband), `video.denoise.d3` (3D Denoise, `Ctrl+N`), `video.denoise.gradual` (Gradual Denoise) and `video.denoise.temporal` (Temporal Denoise, `Ctrl+M`); the built-in command table in [Commands](docs/reference/commands.md) drops them too. `TestHost` behaves as before (it takes only the player's own `host` rows into conflicts). No API change; the `VideoNode` kinds (`gblur`, `sharpen`, `deblock`, `deband`, `denoise`) stay.
