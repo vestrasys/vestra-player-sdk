@@ -178,6 +178,7 @@ Icon { name: "close"; width: 20px; height: 20px; }         // scaled
 | `ai` | 14 × 12 | 1.5px |
 | `sliders` | 14 × 12 | 1.5px |
 | `search-ai` | 14 × 12 | 1.5px |
+| `update` | 14 × 12 | 1.5px |
 
 <!-- /generated -->
 
